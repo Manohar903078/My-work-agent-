@@ -2,6 +2,8 @@
 import json
 import os
 
+import notifier
+
 
 class Reporter:
     def __init__(self, folder: str):
@@ -45,6 +47,9 @@ class Reporter:
             lines += [f"ఎర్రర్: {rec['error']}"]
         block = "\n".join(lines)
         print(block, flush=True)
+        notifier.send(block)
+        if ok:
+            notifier.send_file(rec["file"], f"ప్రాంప్ట్ {index}/{total} రిజల్ట్")
 
         with open(self.report_path, "a", encoding="utf-8") as f:
             f.write(block + "\n\n")
@@ -57,3 +62,4 @@ class Reporter:
         print("=" * 50)
         print(f"పూర్తి: ✅ {ok} సక్సెస్, ❌ {total - ok} ఫెయిల్ (మొత్తం {total})")
         print(f"పూర్తి రిపోర్ట్: {self.report_path}")
+        notifier.send(f"🏁 బ్యాచ్ పూర్తి: ✅ {ok} సక్సెస్, ❌ {total - ok} ఫెయిల్ (మొత్తం {total})")
